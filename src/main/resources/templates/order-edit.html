@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Chỉnh sửa đơn hàng</title>
+    <script>
+        // Load sản phẩm theo category (AJAX)
+        function loadProducts() {
+            const categoryId = document.getElementById("categorySelect").value;
+            const productSelect = document.getElementById("productSelect");
+
+            productSelect.innerHTML = '<option value="">-- Chọn sản phẩm --</option>';
+
+            if (!categoryId) return;
+
+            fetch(`/orders/products?categoryId=${categoryId}`)
+                .then(res => res.json())
+                .then(data => {
+                    data.forEach(p => {
+                        const option = document.createElement("option");
+                        option.value = p.maSp;
+                        option.text = p.tenSp;
+                        productSelect.appendChild(option);
+                    });
+                });
+        }
+    </script>
+
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h2 { margin-bottom: 15px; }
+        form { margin-top: 20px; }
+        label { display: block; margin-top: 10px; }
+        input, select, button { margin-top: 5px; padding: 5px; width: 300px; }
+        .error { color: red; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<h2>Chỉnh sửa đơn hàng</h2>
+
+<!-- Hiển thị lỗi -->
+<div th:if="${errorMessage}" class="error">
+    <p th:text="${errorMessage}"></p>
+</div>
+
+<div th:if="${errors}" class="error">
+    <ul>
+        <li th:each="err : ${errors.values()}" th:text="${err}"></li>
+    </ul>
+</div>
+
+<form th:action="@{/orders/edit}" method="post">
+    <input type="hidden" name="maDonHang" th:value="${order.maDonHang}"/>
+
+    <label for="categorySelect">Loại sản phẩm:</label>
+    <select id="categorySelect" name="maLoaiSanPham" th:onchange="loadProducts()">
+        <option value="">-- Chọn loại sản phẩm --</option>
+        <option th:each="c : ${categories}"
+                th:value="${c.maLoaiSp}"
+                th:text="${c.tenLoaiSp}"
+                th:selected="${c.maLoaiSp == order.maLoaiSanPham}">
+        </option>
+    </select>
+
+    <label for="productSelect">Sản phẩm:</label>
+    <select id="productSelect" name="maSanPham">
+        <option value="" th:text="'-- Chọn sản phẩm --'"></option>
+        <option th:each="p : ${orderService.getProductsByCategory(order.maLoaiSanPham)}"
+                th:value="${p.maSp}"
+                th:text="${p.tenSp}"
+                th:selected="${p.maSp == order.maSanPham}">
+        </option>
+    </select>
+
+    <label for="ngayMua">Ngày mua (dd/MM/yyyy):</label>
+    <input type="text" id="ngayMua" name="ngayMua" th:value="${#dates.format(order.ngayMua, 'dd/MM/yyyy')}"/>
+
+    <label for="soLuong">Số lượng:</label>
+    <input type="number" id="soLuong" name="soLuong" th:value="${order.soLuong}" min="1"/>
+
+    <br/><br/>
+    <button type="submit">Cập nhật</button>
+    <a href="/orders"><button type="button">Hủy</button></a>
+</form>
+
+</body>
+</html>

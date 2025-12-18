@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <script src="/js/order.js"></script>
+
+    <meta charset="UTF-8">
+    <title>Quản lý đơn hàng</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+        }
+
+        .filter-box {
+            margin-bottom: 20px;
+        }
+
+        .filter-box input,
+        .filter-box select,
+        .filter-box button {
+            margin-right: 10px;
+            padding: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .pagination {
+            margin-top: 15px;
+        }
+
+        .pagination a {
+            margin-right: 5px;
+            text-decoration: none;
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+        }
+
+        .pagination span {
+            margin-right: 5px;
+            padding: 5px 10px;
+            background-color: #007bff;
+            color: white;
+        }
+
+        .error {
+            color: red;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Quản lý & Thống kê đơn hàng</h2>
+
+<!-- ========================= LỖI ========================= -->
+<div th:if="${errorMessage}" class="error">
+    <p th:text="${errorMessage}"></p>
+</div>
+
+<div th:if="${errors}" class="error">
+    <ul>
+        <li th:each="err : ${errors.values()}" th:text="${err}"></li>
+    </ul>
+</div>
+
+<!-- ========================= FILTER ========================= -->
+<div class="filter-box">
+    <form th:action="@{/orders/filter}" method="get">
+        Từ ngày:
+        <input type="text" name="startDate" placeholder="dd/MM/yyyy">
+
+        Đến ngày:
+        <input type="text" name="endDate" placeholder="dd/MM/yyyy">
+
+        <button type="submit">Xem</button>
+    </form>
+</div>
+
+<!-- ========================= TOP ========================= -->
+<div class="filter-box">
+    <form th:action="@{/orders/top}" method="get">
+        Số lượng:
+        <select name="limit">
+            <option value="3">Top 3</option>
+            <option value="5">Top 5</option>
+            <option value="10">Top 10</option>
+        </select>
+
+        <button type="submit">Xem top</button>
+    </form>
+</div>
+
+<!-- ========================= TABLE ========================= -->
+<table>
+    <thead>
+    <tr>
+        <th>STT</th>
+        <th>Mã đơn hàng</th>
+        <th>Tên sản phẩm</th>
+        <th>Giá sản phẩm</th>
+        <th>Loại sản phẩm</th>
+        <th>Ngày mua</th>
+        <th>Số lượng</th>
+        <th>Tổng tiền</th>
+        <th>Hành động</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="order, stat : ${orders}">
+        <td th:text="${stat.index + 1}"></td>
+        <td th:text="${order.maDonHang}"></td>
+        <td th:text="${order.tenSanPham}"></td>
+        <td th:text="${order.giaSanPham}"></td>
+        <td th:text="${order.tenLoaiSanPham}"></td>
+        <!-- SỬA LỖI NGÀY -->
+        <td th:text="${#temporals.format(order.ngayMua, 'dd/MM/yyyy')}"></td>
+        <td th:text="${order.soLuong}"></td>
+        <td th:text="${order.tongTien}"></td>
+        <td>
+            <a th:href="@{/orders/edit/{id}(id=${order.maDonHang})}">
+                Sửa
+            </a>
+        </td>
+    </tr>
+
+    <tr th:if="${orders == null || orders.isEmpty()}">
+        <td colspan="9">Không có dữ liệu</td>
+    </tr>
+    </tbody>
+</table>
+
+<!-- ========================= PAGINATION ========================= -->
+<div class="pagination" th:if="${totalPages > 1}">
+    <a th:if="${currentPage > 0}"
+       th:href="@{/orders(page=${currentPage - 1})}">
+        « Trước
+    </a>
+
+    <span th:text="${currentPage + 1}"></span>
+
+    <a th:if="${currentPage + 1 < totalPages}"
+       th:href="@{/orders(page=${currentPage + 1})}">
+        Sau »
+    </a>
+</div>
+
+</body>
+</html>
